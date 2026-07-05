@@ -9,23 +9,26 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v2
-      with:
-        submodules: recursive
-    - name: Set up Python
-      uses: actions/setup-python@v2
-      with:
-        python-version: '3.9'
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install setuptools wheel
-    - name: Build
-      run: |
-        python setup.py bdist_wheel
-    - uses: actions/upload-artifact@v2
-      with:
-        name: wheels
-        path: dist/*.whl
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0 # setuptools_scm needs tags for versioning
+      - name: Build and test wheels
+        uses: pypa/cibuildwheel@v2.21.3
+        env:
+          CIBW_BUILD: "cp39-* cp310-* cp311-* cp312-* cp313-*"
+          CIBW_SKIP: "*-musllinux*"
+          CIBW_ARCHS_LINUX: x86_64
+          # JUCE's audio host needs ALSA and X11 development headers even in a
+          # headless build; install them into the manylinux container.
+          CIBW_BEFORE_ALL_LINUX: >-
+            yum install -y alsa-lib-devel libX11-devel libXext-devel
+            libXinerama-devel libXrandr-devel libXcursor-devel
+            libXcomposite-devel freetype-devel mesa-libGL-devel
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: pytest {project}/tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-linux
+          path: wheelhouse/*.whl

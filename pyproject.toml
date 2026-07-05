@@ -1,50 +1,71 @@
+# this_file: pyproject.toml
 [build-system]
-requires = ["setuptools>=42", "wheel", "scikit-build>=0.17.6", "cmake>=3.15", "pybind11>=2.10"]
-build-backend = "setuptools.build_meta"
-# backend-path removed; setuptools finds setup.py in root by default.
+requires = ["scikit-build-core>=0.10", "pybind11>=2.12", "setuptools_scm>=8"]
+build-backend = "scikit_build_core.build"
 
 [project]
 name = "audiosnoopy"
-version = "0.1.1"
+dynamic = ["version"]
 description = "A lightweight Python library for introspecting audio plugin APIs."
 readme = "README.md"
-requires-python = ">=3.7"
-license = {file = "LICENSE"}
-authors = [
-  {name = "Your Name", email = "you@example.com"} # Replace with actual author info
-]
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Adam Twardoch", email = "adam+github@twardoch.com" }]
+keywords = ["audio", "vst", "vst3", "audiounit", "plugin", "juce", "introspection"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: C++",
     "Topic :: Multimedia :: Sound/Audio :: Plugins",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-dependencies = [
-    "fire"
-]
+dependencies = ["fire"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
 
 [project.urls]
-Homepage = "https://github.com/your-username/audiosnoopy" # Replace with actual URL
-Repository = "https://github.com/your-username/audiosnoopy" # Replace with actual URL
+Homepage = "https://github.com/twardoch/audiosnoopy"
+Repository = "https://github.com/twardoch/audiosnoopy"
+Issues = "https://github.com/twardoch/audiosnoopy/issues"
 
 [project.scripts]
-audiosnoopy = "audiosnoopy.__main__:cli"
+audiosnoopy = "audiosnoopy:cli"
 
-[tool.setuptools] # Basic setuptools config, scikit-build will use this
-packages = ["audiosnoopy"]
-# package_dir removed again, will be *only* in setup.py for scikit-build
-# include_package_data = True # If you have data files not managed by CMake (e.g. MANIFEST.in)
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.15"
+build.verbose = true
+wheel.packages = ["src/audiosnoopy"]
+# Derive the package version from the latest git tag via setuptools_scm.
+metadata.version.provider = "scikit_build_core.metadata.setuptools_scm"
 
-[tool.skbuild]
-cmake.source-dir = "." # Path to CMakeLists.txt
-cmake.build-dir = "build" # Build directory for CMake
-# cmake.args = [] # Additional CMake args if needed
-# cmake.install-target = "install" # Default is "install"
-# minimum.version = "0.17" # Minimum scikit-build version, if needed
+[tool.setuptools_scm]
+# Presence of this table enables tag-based versioning; no options needed.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src/audiosnoopy"]
+ignore_missing_imports = true

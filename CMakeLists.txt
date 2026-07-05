@@ -1,63 +1,42 @@
 cmake_minimum_required(VERSION 3.15)
-project(audiosnoopy LANGUAGES CXX)
+
+# JUCE compiles C sources everywhere and Objective-C++ on macOS, so those
+# languages must be enabled at the top level alongside C++.
+if(APPLE)
+    project(audiosnoopy LANGUAGES C CXX OBJC OBJCXX)
+else()
+    project(audiosnoopy LANGUAGES C CXX)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Attempt to force a headless build for JUCE
-add_compile_definitions(JUCE_HEADLESS_PLUGIN_CLIENT=1)
-# Try to disable specific X11 features if the above is not enough
-# add_compile_definitions(JUCE_USE_XINERAMA=0)
-# add_compile_definitions(JUCE_USE_XRANDR=0)
-# add_compile_definitions(JUCE_USE_XCURSOR=0)
-# add_compile_definitions(JUCE_DISABLE_WEB_BROWSER_COMPONENT=1) # For juce_gui_extra related webkit
+# Guard against a missing JUCE submodule, which is the most common build
+# failure for this project. Give the user an actionable message instead of a
+# cryptic add_subdirectory error.
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/JUCE/CMakeLists.txt")
+    message(FATAL_ERROR
+        "JUCE sources not found at ./JUCE. Run: git submodule update --init --depth 1 JUCE")
+endif()
 
-# Pybind11
+# pybind11 is provided by the build environment (pip package listed in
+# [build-system].requires), so find it on the CMake config path.
 find_package(pybind11 CONFIG REQUIRED)
-# Python
-find_package(Python COMPONENTS Interpreter Development REQUIRED)
 
-# JUCE
-set(JUCE_MODULE_juce_gui_extra OFF CACHE BOOL "Disable juce_gui_extra if JUCE build system respects this")
+# JUCE audio host: only juce_audio_processors and its transitive deps are needed.
 add_subdirectory(JUCE)
 
-# Python module
-# Add AudioSnoopy.cpp directly to the pybind11 module sources
+# The Python extension: pybind glue plus the AudioSnoopy implementation.
 pybind11_add_module(_audiosnoopy src/_audiosnoopy.cpp src/AudioSnoopy.cpp)
 
-# Link dependencies
+target_include_directories(_audiosnoopy PRIVATE src) # AudioSnoopy.h and json/json.hpp
+
 target_link_libraries(_audiosnoopy PRIVATE
-    juce::juce_audio_processors # For JUCE functionality
-    # pybind11::module # pybind11_add_module should handle this
+    juce::juce_audio_processors
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_warning_flags
 )
 
-# Include directories
-target_include_directories(_audiosnoopy PRIVATE
-    src # For AudioSnoopy.h and json.hpp
-    # pybind11_INCLUDE_DIRS # pybind11_add_module should handle this
-    # JUCE include directories are propagated by juce::juce_audio_processors
-)
-
-# No separate AudioSnoopy library needed if only used by the extension.
-
-# Install rules
-include(GNUInstallDirs)
-
-# Install the Python extension module
-install(TARGETS _audiosnoopy
-    LIBRARY DESTINATION audiosnoopy  # Installs to <prefix>/audiosnoopy/_audiosnoopy.so
-    RUNTIME DESTINATION audiosnoopy
-)
-
-# Install AudioSnoopy.h and json.hpp if they are public headers for the C++ part
-# (not strictly needed if only used for the pybind module, but good practice if C++ lib could be used)
-install(FILES src/AudioSnoopy.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/audiosnoopy)
-install(DIRECTORY src/json/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/audiosnoopy/json)
-
-# Testing (requires CTest)
-enable_testing()
-# Add tests here if you have C++ tests
-# Example:
-# add_executable(run_cpp_tests tests/cpp_tests.cpp)
-# target_link_libraries(run_cpp_tests PRIVATE AudioSnoopy)
-# add_test(NAME CppTests COMMAND run_cpp_tests)
+# Install the compiled module into the Python package directory inside the wheel.
+install(TARGETS _audiosnoopy LIBRARY DESTINATION audiosnoopy RUNTIME DESTINATION audiosnoopy)

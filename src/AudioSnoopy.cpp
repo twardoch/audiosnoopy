@@ -1,19 +1,29 @@
-// audiosnoopy/AudioSnoopy.cpp
+// this_file: src/AudioSnoopy.cpp
 
 #include "AudioSnoopy.h"
 #include "json/json.hpp"
 
 using json = nlohmann::json;
 
+// Sample rate and block size used only to instantiate the plugin for
+// introspection; audio is never processed, so the exact values are irrelevant.
+namespace {
+constexpr double kSampleRate = 44100.0;
+constexpr int kBlockSize = 512;
+} // namespace
+
 AudioSnoopy::AudioSnoopy(const std::string& pluginPath) {
     juce::AudioPluginFormatManager formatManager;
-    formatManager.addDefaultFormats();
+    // JUCE 8 deleted AudioPluginFormatManager::addDefaultFormats(); the
+    // free-function helper registers every format the module was built with
+    // (VST3, and AudioUnit on macOS).
+    juce::addDefaultFormatsToManager(formatManager);
 
     juce::PluginDescription desc;
     desc.fileOrIdentifier = juce::String(pluginPath);
 
     juce::String error;
-    plugin = formatManager.createPluginInstance(desc, 44100, 512, error);
+    plugin = formatManager.createPluginInstance(desc, kSampleRate, kBlockSize, error);
 
     if (plugin) {
         json pluginJson;

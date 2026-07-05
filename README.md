@@ -1,68 +1,73 @@
 # audiosnoopy
 
-audiosnoopy is a lightweight Python library for introspecting audio plugin APIs. It provides a simple way to extract information about audio plugins, such as their name, format, manufacturer, version, and parameters.
+Point it at a plugin. Get back its guts as JSON.
 
-## Features
+`audiosnoopy` loads an audio plugin through a small JUCE-backed C++ extension and hands you its metadata — name, format, manufacturer, version, and every parameter — as a plain Python dict. No DAW, no GUI, no session. Just the facts a plugin declares about itself.
 
-- Supports various audio plugin formats (VST, VST3, AudioUnit, etc.)
-- Retrieves plugin metadata and parameter information
-- Easy-to-use Python API
-- Lightweight and dependency-free
-
-## Installation
-
-You can install audiosnoopy using pip:
+## Install
 
 ```bash
 pip install audiosnoopy
 ```
 
-## Usage
+Wheels are published for macOS, Linux, and Windows on CPython 3.9–3.13. On macOS the wheel is universal2 (Apple Silicon and Intel).
 
-To use audiosnoopy, simply import the library and call the `audiosnoopy` function with the path to the audio plugin:
+## What it can read
+
+- **VST3** on all platforms
+- **AudioUnit** on macOS
+
+The set of formats mirrors what JUCE's plugin host supports on the current platform.
+
+## Use it from Python
 
 ```python
-from audiosnoopy import audiosnoopy
+from audiosnoopy import snoop
 
-plugin_info = audiosnoopy("path/to/plugin.vst")
-print(plugin_info)
+info = snoop("/Library/Audio/Plug-Ins/VST3/MyPlugin.vst3")
+print(info["name"], info["manufacturer"], info["version"])
+
+for param in info["parameters"]:
+    print(param["name"], "->", param["default"])
 ```
 
-The `audiosnoopy` function returns a dictionary containing the plugin information:
+`snoop` returns a dict shaped like this:
 
 ```json
 {
   "name": "Plugin Name",
-  "format": "VST",
+  "format": "VST3",
   "manufacturer": "Plugin Manufacturer",
   "version": "1.0.0",
   "parameters": [
-    {
-      "name": "Parameter 1",
-      "default": 0.5
-    },
-    {
-      "name": "Parameter 2",
-      "default": 0.0
-    }
+    { "name": "Gain", "default": 0.5 },
+    { "name": "Mix", "default": 0.0 }
   ]
 }
 ```
 
-## CLI Usage
+If the path is not a plugin the current platform can load, `snoop` raises `RuntimeError` with the reason — it never returns a half-filled dict.
 
-audiosnoopy also provides a command-line interface (CLI) for easy usage from the terminal:
+## Use it from the shell
 
 ```bash
-audiosnoopy path/to/plugin.vst
+audiosnoopy /Library/Audio/Plug-Ins/VST3/MyPlugin.vst3
 ```
 
-The CLI will output the plugin information in JSON format.
+The CLI prints the same metadata as JSON.
 
-## Contributing
+## Build from source
 
-Contributions are welcome! If you find any issues or have suggestions for improvements, please open an issue or submit a pull request on the [GitHub repository](https://github.com/your-username/audiosnoopy).
+The extension links against [JUCE](https://juce.com/), pinned as a git submodule, so clone with submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/twardoch/audiosnoopy.git
+cd audiosnoopy
+pip install .
+```
+
+Requirements: a C++17 compiler and CMake 3.15+. Linux additionally needs ALSA and X11 development headers (`alsa-lib-devel`, `libX11-devel`, and friends). See `docs/` for details.
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
+[GNU General Public License v3.0](LICENSE).

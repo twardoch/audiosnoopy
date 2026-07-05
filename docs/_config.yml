@@ -1,0 +1,11 @@
+title: audiosnoopy
+description: Introspect audio plugin APIs from Python.
+remote_theme: just-the-docs/just-the-docs
+url: https://twardoch.github.io
+baseurl: /audiosnoopy
+color_scheme: dark
+search_enabled: true
+aux_links:
+  GitHub: https://github.com/twardoch/audiosnoopy
+plugins:
+  - jekyll-remote-theme
