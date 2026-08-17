@@ -29,3 +29,10 @@ src/audiosnoopy/_version.py
 
 # Local codebase snapshot (do not commit)
 llms.txt
+CMakeCache.txt
+CMakeFiles/
+src/audiosnoopy/*.so
+coverage.xml
+.coverage
+htmlcov/
+*.pyc
