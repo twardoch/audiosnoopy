@@ -18,13 +18,13 @@ info = snoop("/path/to/plugin.vst3")
 
 `snoop(plugin_path)` accepts a `str` or `pathlib.Path`. Relative paths resolve against the current working directory. It returns a dict:
 
-| Key | Type | Meaning |
-| --- | --- | --- |
-| `name` | `str` | Plugin display name |
-| `format` | `str` | `VST3`, `AudioUnit`, ... |
-| `manufacturer` | `str` | Vendor name |
-| `version` | `str` | Plugin version string |
-| `parameters` | `list` | One `{"name", "default"}` entry per parameter |
+| Key            | Type   | Meaning                                       |
+| -------------- | ------ | --------------------------------------------- |
+| `name`         | `str`  | Plugin display name                           |
+| `format`       | `str`  | `VST3`, `AudioUnit`, ...                      |
+| `manufacturer` | `str`  | Vendor name                                   |
+| `version`      | `str`  | Plugin version string                         |
+| `parameters`   | `list` | One `{"name", "default"}` entry per parameter |
 
 If the file cannot be loaded as a plugin on the current platform, `snoop` raises `RuntimeError` with the underlying reason. It never returns a partial result.
 

@@ -17,7 +17,9 @@ pip install .
 ## Requirements
 
 - A C++17 compiler (Clang, GCC, or MSVC)
+
 - CMake 3.15 or newer
+
 - On **Linux**: ALSA and X11 development headers, e.g. on RHEL/Fedora:
 
   ```bash

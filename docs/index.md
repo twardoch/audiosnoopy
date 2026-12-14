@@ -27,4 +27,4 @@ info = snoop("/Library/Audio/Plug-Ins/VST3/MyPlugin.vst3")
 print(info["name"], info["version"])
 ```
 
-See [Usage]({{ site.baseurl }}/usage) for the full API and [Building]({{ site.baseurl }}/building) to compile from source.
+See \[Usage\]({{ site.baseurl }}/usage) for the full API and \[Building\]({{ site.baseurl }}/building) to compile from source.

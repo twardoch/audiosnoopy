@@ -1,11 +1,9 @@
 name: Build Linux
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,9 +21,7 @@ jobs:
           # JUCE's audio host needs ALSA and X11 development headers even in a
           # headless build; install them into the manylinux container.
           CIBW_BEFORE_ALL_LINUX: >-
-            yum install -y alsa-lib-devel libX11-devel libXext-devel
-            libXinerama-devel libXrandr-devel libXcursor-devel
-            libXcomposite-devel freetype-devel mesa-libGL-devel
+            yum install -y alsa-lib-devel libX11-devel libXext-devel libXinerama-devel libXrandr-devel libXcursor-devel libXcomposite-devel freetype-devel mesa-libGL-devel
           CIBW_TEST_REQUIRES: pytest
           CIBW_TEST_COMMAND: pytest {project}/tests
       - uses: actions/upload-artifact@v4
